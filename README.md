@@ -48,9 +48,9 @@ Fourteen named theorems, all inside the axiom allowlist. Each one depends on exa
 
 Three statements sit in the same file, stated and not proved:
 
-- `VlasovEquation`: the distribution function is constant along the geodesic flow.
-- `BuchdahlBound`: every static spherical Einstein-Vlasov body has 2 * M / R <= 8 / 9, the statement class of PC-000025 and PC-000026.
-- `GlobalExistenceSmallData`: small initial data gives a global solution, the Rein-Rendall theorem in summary form.
+- `VlasovEquation`: a recorded flow on a real state line, and the distribution function is constant along that flow; the geodesic flow on the mass shell is a GAP item.
+- `BuchdahlBound`: for admissible records, 2 * M / R <= 8 / 9; the bound is stated for Einstein-Vlasov solution records, and the recorded class carries the solution property as the `Admissible` parameter, the statement class of PC-000025 and PC-000026.
+- `GlobalExistenceSmallData`: a recorded schema form of the Rein-Rendall result: `Solves` and `Global` are parameters, solutions at field level are a GAP item, and the recorded threshold size < 1 stands for the source's some-epsilon smallness.
 
 Lean exits 0, no sorry, no admit.
 

@@ -172,11 +172,11 @@ theorem redshift_nonneg (s : StaticSphericalSolution)
   linarith
 
 /-- The Vlasov equation, as a statement. The distribution function
-`f` is constant along the geodesic flow: f (flow t x) = f x for
-all times t and all shell points x. The flow here is a recorded
-map on a real state line. The field-level flow, the geodesic spray
-of the mass shell bundle, is GAP item G2. This file does not prove
-that any field-level f obeys this equation. -/
+`f` is constant along a recorded flow on a real state line:
+f (flow t x) = f x for all times t and all points x. The flow here
+is a recorded map on a real state line. The field-level flow, the
+geodesic flow on the mass shell, is GAP item G2. This file does not
+prove that any field-level f obeys this equation. -/
 def VlasovEquation (f : ℝ → ℝ) (flow : ℝ → ℝ → ℝ) : Prop :=
   ∀ t x, f (flow t x) = f x
 
@@ -187,26 +187,36 @@ theorem vlasov_invariance {f : ℝ → ℝ} {flow : ℝ → ℝ → ℝ}
     f (flow t x) = f (flow s x) := by
   rw [h t x, h s x]
 
-/-- The Buchdahl bound, as a statement. Every static spherically
-symmetric Einstein-Vlasov body has compactness at most 8 / 9.
-This is the statement class of Commons PC-000025 and PC-000026.
-This file does not prove this statement. GAP item G4 names the
-source. -/
-def BuchdahlBound : Prop :=
-  ∀ s : StaticSphericalSolution, compactness s ≤ 8 / 9
+/-- The Buchdahl bound, as a statement. This is the Andreasson
+conclusion form, stated for admissible records: for every record
+`s` with `Admissible s`, the compactness is at most 8 / 9. The
+bare record does not enforce it, since `StaticSphericalSolution`
+carries no Einstein-Vlasov field equation, matter condition, or
+regularity field. The bound is stated for Einstein-Vlasov
+solution records, and the recorded class carries the solution
+property as the `Admissible` parameter. This is the statement
+class of Commons PC-000025 and PC-000026. This file does not
+prove this statement. GAP item G4 names the source. -/
+def BuchdahlBound (Admissible : StaticSphericalSolution → Prop) : Prop :=
+  ∀ s, Admissible s → compactness s ≤ 8 / 9
 
 /-- First consequence of the Buchdahl bound: the gap
 1 - 2 * M / R is at least 1 / 9. -/
-theorem compactness_gap_of_buchdahl (s : StaticSphericalSolution)
-    (h : compactness s ≤ 8 / 9) : (1 : ℝ) / 9 ≤ 1 - compactness s := by
+theorem compactness_gap_of_buchdahl
+    (Admissible : StaticSphericalSolution → Prop) (hB : BuchdahlBound Admissible)
+    (s : StaticSphericalSolution) (hs : Admissible s) :
+    (1 : ℝ) / 9 ≤ 1 - compactness s := by
+  have hc := hB s hs
   linarith
 
 /-- Second consequence of the Buchdahl bound: the surface redshift
 is at most 2. This is a proof from the stated bound. The bound
 itself is GAP item G4. -/
-theorem buchdahl_redshift_bound (hB : BuchdahlBound)
-    (s : StaticSphericalSolution) : surfaceRedshift s ≤ 2 := by
-  have hc := hB s
+theorem buchdahl_redshift_bound
+    (Admissible : StaticSphericalSolution → Prop) (hB : BuchdahlBound Admissible)
+    (s : StaticSphericalSolution) (hs : Admissible s) :
+    surfaceRedshift s ≤ 2 := by
+  have hc := hB s hs
   have hsqrt : (1 : ℝ) / 3 ≤ Real.sqrt (1 - compactness s) := by
     have h9 : Real.sqrt (1 / 9 : ℝ) = 1 / 3 := by
       rw [show (1 / 9 : ℝ) = (1 / 3) ^ 2 by norm_num]
@@ -229,12 +239,15 @@ structure InitialData where
   size : ℝ
   size_nonneg : 0 ≤ size
 
-/-- The Rein-Rendall theorem, as a statement. Small initial data
-gives a global solution. `Solves d s` records that the body `s`
-comes from the data `d`. `Global s` records that the solution
-exists for all time. The field-level predicates are GAP item G3.
-This file does not prove this statement. Source: Rein and Rendall,
-Commun. Math. Phys. 150 (1992), Theorem 1. -/
+/-- A recorded schema form of the Rein-Rendall result, as a
+statement. `Solves` and `Global` are parameters, so this schema
+is not the Rein-Rendall theorem itself. `Solves d s` records that
+the body `s` comes from the data `d`. `Global s` records that the
+solution exists for all time. Solutions at field level are GAP
+item G3. The recorded threshold size < 1 stands for the source's
+some-epsilon smallness. This file does not prove this statement.
+Source: Rein and Rendall, Commun. Math. Phys. 150 (1992),
+Theorem 1. -/
 def GlobalExistenceSmallData
     (Solves : InitialData → StaticSphericalSolution → Prop)
     (Global : StaticSphericalSolution → Prop) : Prop :=
